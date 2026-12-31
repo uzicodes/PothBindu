@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Category {
+  BEACH
+  HILL
+  FOREST
+  WATERFALL
+  HERITAGE
+  ISLAND
+  HAOR
+  CULTURE
+  FOOD
+  OFFBEAT
+}
+
+enum AdvisoryLevel {
+  NORMAL
+  CAUTION
+  RESTRICTED
+}
+
+model Division {
+  id        String     @id @default(cuid())
+  slug      String     @unique
+  nameBn    String
+  nameEn    String
+  taglineBn String?
+  taglineEn String?
+  districts District[]
+}
+
+model District {
+  id         String        @id @default(cuid())
+  slug       String        @unique
+  divisionId String
+  division   Division      @relation(fields: [divisionId], references: [id])
+  nameBn     String
+  nameEn     String
+  lat        Float
+  lng        Float
+  advisory   AdvisoryLevel @default(NORMAL)
+  advisoryBn String?
+  advisoryEn String?
+  spots      Spot[]
+}
+
+model Spot {
+  id              String     @id @default(cuid())
+  slug            String     @unique
+  districtId      String
+  district        District   @relation(fields: [districtId], references: [id])
+  category        Category
+  nameBn          String
+  nameEn          String
+  summaryBn       String
+  summaryEn       String
+  howToGoBn       String     @db.Text
+  howToGoEn       String     @db.Text
+  whereToStayBn   String?    @db.Text
+  whereToStayEn   String?    @db.Text
+  bestSeasonBn    String?
+  bestSeasonEn    String?
+  foreignerNotes  String?    @db.Text // Visa/permit rules, guide requirements
+  permitsRequired Boolean    @default(false)
+  budgetMinBdt    Int?
+  budgetMaxBdt    Int?
+  lat             Float
+  lng             Float
+  coverImageUrl   String
+  galleryUrls     String[]
+  isFeatured      Boolean    @default(false)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  checkIns        CheckIn[]
+  bookmarks       Bookmark[]
+}
+
+model User {
+  id        String     @id @default(cuid())
+  name      String?
+  email     String     @unique
+  image     String?
+  checkIns  CheckIn[]
+  bookmarks Bookmark[]
+  createdAt DateTime   @default(now())
+}
+
+model CheckIn {
+  id        String   @id @default(cuid())
+  userId    String
+  spotId    String
+  visitedAt DateTime @default(now())
+  note      String?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  spot      Spot     @relation(fields: [spotId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, spotId])
+}
+
+model Bookmark {
+  id        String   @id @default(cuid())
+  userId    String
+  spotId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  spot      Spot     @relation(fields: [spotId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, spotId])
+}
