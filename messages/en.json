@@ -1,0 +1,16 @@
+{
+  "brand": {
+    "name": "PothBindu",
+    "tagline": "Every waypoint across Bangladesh"
+  },
+  "nav": {
+    "explore": "Explore",
+    "map": "Map",
+    "districts": "Districts",
+    "login": "Log in"
+  },
+  "hero": {
+    "placeholder": "Where do you want to go?",
+    "search": "Search"
+  }
+}
